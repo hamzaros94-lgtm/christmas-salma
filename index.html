@@ -151,7 +151,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* ================= GIFT 1: رسائل رومانسية داخل الإطارات ================= */
+        /* ================= GIFT 1 ================= */
         .memories-layout {
             display: flex;
             flex-wrap: wrap;
@@ -264,7 +264,7 @@
             user-select: none;
         }
 
-        /* ================= GIFT 2: الأسطوانة والأغنية ================= */
+        /* ================= GIFT 2 ================= */
         .song-container {
             display: flex;
             flex-wrap: wrap;
@@ -394,62 +394,11 @@
             overflow: hidden;
             background: #1a1a1a;
             position: relative;
-            cursor: pointer;
         }
 
-        .video-poster {
+        #ytPlayer {
             width: 100%;
             height: 100%;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #2c3e50, #4ca1af);
-        }
-
-        .video-poster img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .yt-red-btn {
-            position: absolute;
-            width: 64px;
-            height: 44px;
-            background-color: #ff0000;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-            transition: transform 0.2s ease;
-        }
-
-        .video-poster:hover .yt-red-btn {
-            transform: scale(1.08);
-        }
-
-        .yt-red-btn::after {
-            content: "";
-            border-style: solid;
-            border-width: 10px 0 10px 18px;
-            border-color: transparent transparent transparent #ffffff;
-            margin-left: 4px;
-        }
-
-        .video-caption {
-            position: absolute;
-            bottom: 8px;
-            left: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.65);
-            color: #fff;
-            font-size: 0.78rem;
-            padding: 5px 10px;
-            border-radius: 8px;
-            text-align: left;
         }
 
         .green-controls {
@@ -513,7 +462,7 @@
             left: 38%;
         }
 
-        /* ================= GIFT 3: رسالة الحب ================= */
+        /* ================= GIFT 3 ================= */
         .letter-card {
             background-color: #ece9e2;
             border: 1.5px solid #c9c3b8;
@@ -576,7 +525,6 @@
 </head>
 <body>
 
-    <!-- خيط الأضواء العلوي -->
     <svg class="lights-wrapper" viewBox="0 0 1000 70" preserveAspectRatio="none">
         <path d="M0,5 Q250,45 500,15 T1000,25" fill="none" stroke="#444" stroke-width="2.5"/>
         <ellipse class="bulb" cx="80" cy="21" rx="6" ry="9" fill="#2ecc71"/>
@@ -591,7 +539,7 @@
         <ellipse class="bulb" cx="960" cy="25" rx="6" ry="9" fill="#3498db"/>
     </svg>
 
-    <!-- الشاشة 1: السؤال -->
+    <!-- الشاشة 1 -->
     <div class="center-box" id="screen1">
         <svg class="character" viewBox="0 0 200 200">
             <path d="M65 80 L58 45 L85 62 Q100 57 115 62 L142 45 L135 80 Q150 105 145 155 L55 155 Q50 105 65 80 Z" fill="none" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/>
@@ -617,7 +565,7 @@
         </div>
     </div>
 
-    <!-- الشاشة 2: الهدايا الثلاثة -->
+    <!-- الشاشة 2 -->
     <div class="center-box" id="screen2">
         <h1 style="margin-bottom: 15px;">I knew you'd say yes! 🎄</h1>
 
@@ -680,7 +628,7 @@
         </div>
     </div>
 
-    <!-- الشاشة 3: محتوى GIFT 1 (الرسائل الرومانسية وسط الإطارات) -->
+    <!-- GIFT 1 -->
     <div class="center-box" id="gift1Screen">
         <div class="memories-layout">
             <div class="mem-col">
@@ -741,7 +689,7 @@
         <button class="back-btn" type="button" onclick="backToGifts()">Go back</button>
     </div>
 
-    <!-- الشاشة 4: محتوى GIFT 2 (الأغنية والأسطوانة) -->
+    <!-- GIFT 2 -->
     <div class="center-box" id="gift2Screen">
         <div class="song-container">
             <div class="vinyl-card">
@@ -756,17 +704,13 @@
             <div class="player-side">
                 <div class="song-title">Our Christmas song</div>
                 <div class="media-card">
-                    <div class="video-frame" id="videoContainer" onclick="playSong()">
-                        <div class="video-poster" id="videoPoster">
-                            <img id="ytThumb" alt="Ed Sheeran - Perfect">
-                            <div class="yt-red-btn"></div>
-                            <div class="video-caption">Ed Sheeran - Perfect (Official Music Video)</div>
-                        </div>
+                    <div class="video-frame">
+                        <div id="ytPlayer"></div>
                     </div>
                     <div class="green-controls">
                         <div class="ctrl-buttons">
                             <span class="ctrl-icon">⏮</span>
-                            <div class="play-circle" id="playPauseBtn" onclick="toggleDisc()">▶</div>
+                            <div class="play-circle" id="playPauseBtn" onclick="toggleSong()">▶</div>
                             <span class="ctrl-icon">⏭</span>
                         </div>
                         <div class="progress-bar">
@@ -780,7 +724,7 @@
         <button class="back-btn" type="button" onclick="backToGifts()">Go back</button>
     </div>
 
-    <!-- الشاشة 5: محتوى GIFT 3 (الرسالة الرومانسية) -->
+    <!-- GIFT 3 -->
     <div class="center-box" id="gift3Screen">
         <div class="letter-card">
             <h2 class="letter-heading">My Christmas love</h2>
@@ -797,17 +741,51 @@
 
     <script>
         var count = 0;
-        var isSpinning = false;
-        var videoLoaded = false;
-        var videoId = "2Vv-BfVoq4g";
+        var player;
+        var isPlaying = false;
 
-        // تحميل الصورة المصغرة ديال الفيديو تلقائياً
-        window.onload = function() {
-            var thumb = document.getElementById('ytThumb');
-            if (thumb) {
-                thumb.src = "https://ytimg.com" + videoId + "/hqdefault.jpg";
+        // تحميل مشغل YouTube الرسمي عبر الـ ID فقط
+        var tag = document.createElement('script');
+        tag.src = "https://youtube.com";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('ytPlayer', {
+                videoId: '2Vv-BfVoq4g',
+                playerVars: {
+                    'playsinline': 1,
+                    'rel': 0
+                },
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            var disc = document.getElementById('vinylDisc');
+            var btn = document.getElementById('playPauseBtn');
+            if (event.data == YT.PlayerState.PLAYING) {
+                disc.classList.add('playing');
+                btn.innerText = '⏸';
+                isPlaying = true;
+            } else {
+                disc.classList.remove('playing');
+                btn.innerText = '▶';
+                isPlaying = false;
             }
-        };
+        }
+
+        function toggleSong() {
+            if (player && typeof player.playVideo === 'function') {
+                if (isPlaying) {
+                    player.pauseVideo();
+                } else {
+                    player.playVideo();
+                }
+            }
+        }
 
         function growYes() {
             if (count < 6) {
@@ -840,39 +818,10 @@
             }
         }
 
-        function playSong() {
-            var disc = document.getElementById('vinylDisc');
-            var btn = document.getElementById('playPauseBtn');
-            disc.classList.add('playing');
-            btn.innerText = '⏸';
-            isSpinning = true;
-
-            if (!videoLoaded) {
-                var container = document.getElementById('videoContainer');
-                var embedUrl = "https://youtube.com" + videoId + "?autoplay=1";
-                container.innerHTML = '<iframe width="100%" height="100%" src="' + embedUrl + '" title="Ed Sheeran - Perfect" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
-                videoLoaded = true;
-            }
-        }
-
-        function toggleDisc() {
-            var disc = document.getElementById('vinylDisc');
-            var btn = document.getElementById('playPauseBtn');
-            if (!videoLoaded) {
-                playSong();
-                return;
-            }
-            isSpinning = !isSpinning;
-            if (isSpinning) {
-                disc.classList.add('playing');
-                btn.innerText = '⏸';
-            } else {
-                disc.classList.remove('playing');
-                btn.innerText = '▶';
-            }
-        }
-
         function backToGifts() {
+            if (player && typeof player.pauseVideo === 'function') {
+                player.pauseVideo();
+            }
             document.getElementById('gift1Screen').style.display = 'none';
             document.getElementById('gift2Screen').style.display = 'none';
             document.getElementById('gift3Screen').style.display = 'none';
