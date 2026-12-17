@@ -264,7 +264,7 @@
             user-select: none;
         }
 
-        /* ================= GIFT 2 ================= */
+        /* ================= GIFT 2: مشغل الموسيقى المدمج ================= */
         .song-container {
             display: flex;
             flex-wrap: wrap;
@@ -387,18 +387,78 @@
             gap: 12px;
         }
 
-        .video-frame {
+        /* شاشة الأغنية الرومانسية المدمجة */
+        .music-screen {
             width: 100%;
             height: 195px;
             border-radius: 14px;
-            overflow: hidden;
-            background: #1a1a1a;
+            background: linear-gradient(135deg, #2b1d24 0%, #5c2735 50%, #8b3343 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            color: #ffffff;
             position: relative;
+            overflow: hidden;
+            cursor: pointer;
         }
 
-        #ytPlayer {
-            width: 100%;
-            height: 100%;
+        .music-heart {
+            font-size: 2.6rem;
+            margin-bottom: 8px;
+            animation: pulseHeart 1.4s infinite ease-in-out;
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+
+        .track-name {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .track-artist {
+            font-size: 0.85rem;
+            color: #f3cfd4;
+            margin-bottom: 12px;
+        }
+
+        /* موجات الصوت المتحركة */
+        .sound-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 24px;
+        }
+
+        .bar {
+            width: 4px;
+            height: 6px;
+            background-color: #ffccd5;
+            border-radius: 3px;
+            transition: height 0.2s ease;
+        }
+
+        .sound-bars.active .bar {
+            animation: bounceBar 0.6s infinite alternate ease-in-out;
+        }
+
+        .sound-bars.active .bar:nth-child(2) { animation-delay: 0.15s; }
+        .sound-bars.active .bar:nth-child(3) { animation-delay: 0.3s; }
+        .sound-bars.active .bar:nth-child(4) { animation-delay: 0.1s; }
+        .sound-bars.active .bar:nth-child(5) { animation-delay: 0.25s; }
+        .sound-bars.active .bar:nth-child(6) { animation-delay: 0.4s; }
+        .sound-bars.active .bar:nth-child(7) { animation-delay: 0.2s; }
+
+        @keyframes bounceBar {
+            0% { height: 6px; }
+            100% { height: 24px; }
         }
 
         .green-controls {
@@ -459,7 +519,8 @@
             background-color: #c2c5aa;
             position: absolute;
             top: -3px;
-            left: 38%;
+            left: 10%;
+            transition: left 0.4s linear;
         }
 
         /* ================= GIFT 3 ================= */
@@ -689,7 +750,7 @@
         <button class="back-btn" type="button" onclick="backToGifts()">Go back</button>
     </div>
 
-    <!-- GIFT 2 -->
+    <!-- GIFT 2: عزف رومانسي مدمج بلا يوتيوب -->
     <div class="center-box" id="gift2Screen">
         <div class="song-container">
             <div class="vinyl-card">
@@ -704,17 +765,28 @@
             <div class="player-side">
                 <div class="song-title">Our Christmas song</div>
                 <div class="media-card">
-                    <div class="video-frame">
-                        <div id="ytPlayer"></div>
+                    <div class="music-screen" onclick="toggleMelody()">
+                        <div class="music-heart">💖</div>
+                        <div class="track-name">Perfect - Piano Melody</div>
+                        <div class="track-artist" id="trackStatus">Tap ▶ to play our song</div>
+                        <div class="sound-bars" id="soundBars">
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                        </div>
                     </div>
                     <div class="green-controls">
                         <div class="ctrl-buttons">
-                            <span class="ctrl-icon">⏮</span>
-                            <div class="play-circle" id="playPauseBtn" onclick="toggleSong()">▶</div>
-                            <span class="ctrl-icon">⏭</span>
+                            <span class="ctrl-icon" onclick="restartMelody()">⏮</span>
+                            <div class="play-circle" id="playPauseBtn" onclick="toggleMelody()">▶</div>
+                            <span class="ctrl-icon" onclick="restartMelody()">⏭</span>
                         </div>
                         <div class="progress-bar">
-                            <div class="progress-dot"></div>
+                            <div class="progress-dot" id="progressDot"></div>
                         </div>
                     </div>
                 </div>
@@ -741,49 +813,87 @@
 
     <script>
         var count = 0;
-        var player;
         var isPlaying = false;
+        var audioCtx = null;
+        var melodyTimer = null;
+        var noteIndex = 0;
 
-        // تحميل مشغل YouTube الرسمي عبر الـ ID فقط
-        var tag = document.createElement('script');
-        tag.src = "https://youtube.com";
-        var firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        // نوتات لحن أغنية Perfect الرومانسي (ترددات البيانو)
+        var melodyNotes = [
+            { f: 415.30, d: 0.4 }, { f: 466.16, d: 0.4 }, { f: 523.25, d: 0.8 },
+            { f: 466.16, d: 0.4 }, { f: 415.30, d: 0.4 }, { f: 349.23, d: 0.8 },
+            { f: 415.30, d: 0.4 }, { f: 466.16, d: 0.4 }, { f: 523.25, d: 0.6 },
+            { f: 554.37, d: 0.6 }, { f: 523.25, d: 0.6 }, { f: 466.16, d: 0.8 },
+            { f: 415.30, d: 0.4 }, { f: 466.16, d: 0.4 }, { f: 523.25, d: 0.8 },
+            { f: 466.16, d: 0.4 }, { f: 415.30, d: 0.4 }, { f: 622.25, d: 0.9 },
+            { f: 554.37, d: 0.5 }, { f: 523.25, d: 0.5 }, { f: 466.16, d: 0.5 },
+            { f: 415.30, d: 1.0 }
+        ];
 
-        function onYouTubeIframeAPIReady() {
-            player = new YT.Player('ytPlayer', {
-                videoId: '2Vv-BfVoq4g',
-                playerVars: {
-                    'playsinline': 1,
-                    'rel': 0
-                },
-                events: {
-                    'onStateChange': onPlayerStateChange
-                }
-            });
+        function playTone(freq, duration) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration + 0.35);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration + 0.4);
         }
 
-        function onPlayerStateChange(event) {
+        function stepMelody() {
+            if (!isPlaying) return;
+            var note = melodyNotes[noteIndex];
+            playTone(note.f, note.d);
+
+            var progress = ((noteIndex + 1) / melodyNotes.length) * 85 + 5;
+            document.getElementById('progressDot').style.left = progress + '%';
+
+            noteIndex = (noteIndex + 1) % melodyNotes.length;
+            melodyTimer = setTimeout(stepMelody, note.d * 1000);
+        }
+
+        function toggleMelody() {
             var disc = document.getElementById('vinylDisc');
             var btn = document.getElementById('playPauseBtn');
-            if (event.data == YT.PlayerState.PLAYING) {
+            var bars = document.getElementById('soundBars');
+            var status = document.getElementById('trackStatus');
+
+            isPlaying = !isPlaying;
+            if (isPlaying) {
                 disc.classList.add('playing');
+                bars.classList.add('active');
                 btn.innerText = '⏸';
-                isPlaying = true;
+                status.innerText = 'Playing for you... ❤️';
+                stepMelody();
             } else {
                 disc.classList.remove('playing');
+                bars.classList.remove('active');
                 btn.innerText = '▶';
-                isPlaying = false;
+                status.innerText = 'Paused';
+                clearTimeout(melodyTimer);
             }
         }
 
-        function toggleSong() {
-            if (player && typeof player.playVideo === 'function') {
-                if (isPlaying) {
-                    player.pauseVideo();
-                } else {
-                    player.playVideo();
-                }
+        function restartMelody() {
+            clearTimeout(melodyTimer);
+            noteIndex = 0;
+            document.getElementById('progressDot').style.left = '10%';
+            if (!isPlaying) {
+                toggleMelody();
+            } else {
+                stepMelody();
             }
         }
 
@@ -819,8 +929,8 @@
         }
 
         function backToGifts() {
-            if (player && typeof player.pauseVideo === 'function') {
-                player.pauseVideo();
+            if (isPlaying) {
+                toggleMelody();
             }
             document.getElementById('gift1Screen').style.display = 'none';
             document.getElementById('gift2Screen').style.display = 'none';
